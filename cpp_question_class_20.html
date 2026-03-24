@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ Quiz Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --bg-primary: #f0ece2;
+  --bg-secondary: #fffdf7;
+  --bg-card: #ffffff;
+  --text-primary: #1a1a2e;
+  --text-secondary: #4a4a6a;
+  --text-muted: #8888a0;
+  --accent: #e94560;
+  --accent-glow: rgba(233, 69, 96, 0.2);
+  --correct: #2ecc71;
+  --correct-bg: rgba(46, 204, 113, 0.12);
+  --wrong: #e74c3c;
+  --wrong-bg: rgba(231, 76, 60, 0.12);
+  --border: rgba(26, 26, 46, 0.08);
+  --shadow: 0 4px 24px rgba(0,0,0,0.06);
+  --shadow-lg: 0 12px 48px rgba(0,0,0,0.1);
+  --code-bg: #1a1a2e;
+  --code-text: #e8d44d;
+  --gradient-start: #e94560;
+  --gradient-end: #0f3460;
+  --option-hover: rgba(233, 69, 96, 0.06);
+  --progress-bg: rgba(233, 69, 96, 0.1);
+  --tag-bg: rgba(233, 69, 96, 0.08);
+  --tag-text: #e94560;
+}
+
+html.dark {
+  --bg-primary: #0a0a1a;
+  --bg-secondary: #111128;
+  --bg-card: #16163a;
+  --text-primary: #e8e8f0;
+  --text-secondary: #a0a0c0;
+  --text-muted: #606080;
+  --accent: #ff6b81;
+  --accent-glow: rgba(255, 107, 129, 0.25);
+  --correct: #2ecc71;
+  --correct-bg: rgba(46, 204, 113, 0.15);
+  --wrong: #ff4757;
+  --wrong-bg: rgba(255, 71, 87, 0.15);
+  --border: rgba(255, 255, 255, 0.06);
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  --shadow-lg: 0 12px 48px rgba(0,0,0,0.5);
+  --code-bg: #0d0d24;
+  --code-text: #f7dc6f;
+  --gradient-start: #ff6b81;
+  --gradient-end: #3742fa;
+  --option-hover: rgba(255, 107, 129, 0.08);
+  --progress-bg: rgba(255, 107, 129, 0.12);
+  --tag-bg: rgba(255, 107, 129, 0.12);
+  --tag-text: #ff6b81;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.bg-pattern {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 15% 20%, var(--accent-glow) 0%, transparent 50%),
+    radial-gradient(circle at 85% 80%, rgba(15, 52, 96, 0.15) 0%, transparent 50%);
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+/* ─── Header ─── */
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+  animation: fadeSlideDown 0.6s ease;
+}
+
+.header-icon {
+  font-size: 42px;
+  margin-bottom: 8px;
+  display: inline-block;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.header h1 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.5px;
+}
+
+.header p {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+/* ─── Start Screen ─── */
+.start-screen {
+  animation: fadeSlideUp 0.5s ease;
+}
+
+.mode-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.mode-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 20px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.mode-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: linear-gradient(to bottom, var(--gradient-start), var(--gradient-end));
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.mode-card:hover, .mode-card.selected {
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.mode-card:hover::before, .mode-card.selected::before {
+  opacity: 1;
+}
+
+.mode-card .mode-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.mode-card h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.mode-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.category-section {
+  margin-bottom: 24px;
+}
+
+.category-section h3 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.category-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.category-tag {
+  background: var(--tag-bg);
+  color: var(--tag-text);
+  border: 1px solid transparent;
+  border-radius: 20px;
+  padding: 7px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.category-tag:hover {
+  border-color: var(--accent);
+}
+
+.category-tag.selected {
+  background: var(--accent);
+  color: #fff;
+}
+
+.category-tag .tag-count {
+  font-size: 11px;
+  opacity: 0.7;
+  margin-left: 4px;
+}
+
+.btn-start {
+  width: 100%;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: 'Space Grotesk', sans-serif;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 20px var(--accent-glow);
+  letter-spacing: 0.3px;
+}
+
+.btn-start:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px var(--accent-glow);
+}
+
+.btn-start:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ─── Quiz Screen ─── */
+.quiz-screen {
+  display: none;
+  animation: fadeSlideUp 0.4s ease;
+}
+
+.quiz-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.quiz-progress-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.quiz-score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.progress-bar-wrap {
+  width: 100%;
+  height: 6px;
+  background: var(--progress-bg);
+  border-radius: 3px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+
+.question-card {
+  background: var(--bg-card);
+  border-radius: 18px;
+  padding: 28px 24px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+  animation: fadeSlideUp 0.35s ease;
+}
+
+.question-category {
+  display: inline-block;
+  background: var(--tag-bg);
+  color: var(--tag-text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.question-text {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.55;
+  margin-bottom: 22px;
+  color: var(--text-primary);
+}
+
+.question-text code {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 18px;
+  background: var(--bg-secondary);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.option-btn:hover:not(.disabled) {
+  border-color: var(--accent);
+  background: var(--option-hover);
+  transform: translateX(4px);
+}
+
+.option-btn .option-letter {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 13px;
+  background: var(--progress-bg);
+  color: var(--accent);
+  transition: all 0.2s;
+}
+
+.option-btn.correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+
+.option-btn.correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+
+.option-btn.wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+
+.option-btn.wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+
+.option-btn.disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.option-btn.correct.disabled, .option-btn.wrong.disabled {
+  opacity: 1;
+}
+
+.feedback-bar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 16px;
+  animation: fadeSlideUp 0.3s ease;
+}
+
+.feedback-bar.correct {
+  display: flex;
+  background: var(--correct-bg);
+  color: var(--correct);
+  border: 1px solid rgba(46, 204, 113, 0.25);
+}
+
+.feedback-bar.wrong {
+  display: flex;
+  background: var(--wrong-bg);
+  color: var(--wrong);
+  border: 1px solid rgba(231, 76, 60, 0.25);
+}
+
+.feedback-bar i {
+  font-size: 18px;
+}
+
+.btn-next {
+  width: 100%;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: 'Space Grotesk', sans-serif;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  transition: all 0.25s;
+  display: none;
+}
+
+.btn-next:hover {
+  background: var(--accent);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* ─── Results Screen ─── */
+.results-screen {
+  display: none;
+  text-align: center;
+  animation: fadeSlideUp 0.6s ease;
+}
+
+.results-card {
+  background: var(--bg-card);
+  border-radius: 20px;
+  padding: 36px 28px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.results-emoji {
+  font-size: 64px;
+  margin-bottom: 12px;
+  animation: bounceIn 0.6s ease;
+}
+
+.results-title {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.results-subtitle {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.score-ring-container {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  margin: 0 auto 24px;
+}
+
+.score-ring-container svg {
+  transform: rotate(-90deg);
+}
+
+.score-ring-bg {
+  fill: none;
+  stroke: var(--progress-bg);
+  stroke-width: 10;
+}
+
+.score-ring-fill {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1.2s ease;
+}
+
+.score-ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.score-ring-text .score-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.score-ring-text .score-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.results-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.stat-box {
+  background: var(--bg-secondary);
+  border-radius: 12px;
+  padding: 14px 8px;
+}
+
+.stat-box .stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.stat-box .stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+.stat-box.correct-stat .stat-value { color: var(--correct); }
+.stat-box.wrong-stat .stat-value { color: var(--wrong); }
+.stat-box.total-stat .stat-value { color: var(--accent); }
+
+.results-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.results-actions button {
+  flex: 1;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: 'Space Grotesk', sans-serif;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.btn-retry {
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+  color: #fff;
+  border: none;
+  box-shadow: 0 4px 16px var(--accent-glow);
+}
+
+.btn-retry:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px var(--accent-glow);
+}
+
+.btn-home {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 2px solid var(--border);
+}
+
+.btn-home:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ─── Animations ─── */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeSlideDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0.3); opacity: 0; }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.shake { animation: shake 0.45s ease; }
+
+/* ─── Responsive ─── */
+@media (max-width: 480px) {
+  .header h1 { font-size: 22px; }
+  .question-card { padding: 22px 18px; }
+  .question-text { font-size: 15px; }
+  .option-btn { padding: 14px 14px; font-size: 14px; }
+  .results-card { padding: 28px 20px; }
+  .results-stats { gap: 8px; }
+}
+</style>
+</head>
+<body>
+<div class="bg-pattern"></div>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-icon">⚡</div>
+    <h1>C++ Quiz Arena</h1>
+    <p>Test your C++ OOP knowledge</p>
+  </div>
+
+  <!-- Start Screen -->
+  <div class="start-screen" id="startScreen">
+    <div class="mode-cards">
+      <div class="mode-card selected" data-mode="all" onclick="selectMode(this)">
+        <div class="mode-icon">🎯</div>
+        <h3>Full Challenge</h3>
+        <p>Answer all 20 questions — the ultimate test.</p>
+      </div>
+      <div class="mode-card" data-mode="random" onclick="selectMode(this)">
+        <div class="mode-icon">🎲</div>
+        <h3>Quick Shuffle</h3>
+        <p>10 random questions, shuffled every time.</p>
+      </div>
+      <div class="mode-card" data-mode="category" onclick="selectMode(this)">
+        <div class="mode-icon">📂</div>
+        <h3>By Topic</h3>
+        <p>Focus on a specific category to sharpen your skills.</p>
+      </div>
+    </div>
+
+    <div class="category-section" id="categorySection" style="display:none;">
+      <h3>Pick a Topic</h3>
+      <div class="category-tags" id="categoryTags"></div>
+    </div>
+
+    <button class="btn-start" id="btnStart" onclick="startQuiz()">
+      <i class="fas fa-play"></i>&nbsp; Start Quiz
+    </button>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div class="quiz-screen" id="quizScreen">
+    <div class="quiz-top-bar">
+      <span class="quiz-progress-text" id="progressText">Q 1 / 20</span>
+      <span class="quiz-score" id="scoreText">Score: 0</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+    <div class="question-card" id="questionCard">
+      <div class="question-category" id="qCategory"></div>
+      <div class="question-text" id="qText"></div>
+      <div class="options-list" id="optionsList"></div>
+    </div>
+    <div class="feedback-bar" id="feedbackBar">
+      <i></i><span></span>
+    </div>
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">
+      Next Question <i class="fas fa-arrow-right"></i>
+    </button>
+  </div>
+
+  <!-- Results Screen -->
+  <div class="results-screen" id="resultsScreen">
+    <div class="results-card">
+      <div class="results-emoji" id="resultsEmoji"></div>
+      <div class="results-title" id="resultsTitle"></div>
+      <div class="results-subtitle" id="resultsSub"></div>
+      <div class="score-ring-container">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle class="score-ring-bg" cx="80" cy="80" r="68"></circle>
+          <circle class="score-ring-fill" id="scoreRing" cx="80" cy="80" r="68"
+            stroke-dasharray="427.26" stroke-dashoffset="427.26"></circle>
+        </svg>
+        <div class="score-ring-text">
+          <span class="score-num" id="scorePercent">0%</span>
+          <span class="score-label">Score</span>
+        </div>
+      </div>
+      <div class="results-stats">
+        <div class="stat-box correct-stat">
+          <div class="stat-value" id="statCorrect">0</div>
+          <div class="stat-label">Correct</div>
+        </div>
+        <div class="stat-box wrong-stat">
+          <div class="stat-value" id="statWrong">0</div>
+          <div class="stat-label">Wrong</div>
+        </div>
+        <div class="stat-box total-stat">
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">Total</div>
+        </div>
+      </div>
+    </div>
+    <div class="results-actions">
+      <button class="btn-home" onclick="goHome()"><i class="fas fa-home"></i>&nbsp; Menu</button>
+      <button class="btn-retry" onclick="retryQuiz()"><i class="fas fa-redo"></i>&nbsp; Play Again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ──────── Dark Mode ──────── */
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+  document.documentElement.classList.add('dark');
+}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+  if (e.matches) { document.documentElement.classList.add('dark'); }
+  else { document.documentElement.classList.remove('dark'); }
+});
+
+/* ──────── Question Bank ──────── */
+var QUESTIONS = [
+  {cat:"Classes Basics",q:"What is a class in C++?",opts:["A type of variable.","A blueprint for creating objects.","A function that performs a specific task.","A type of array."],ans:1},
+  {cat:"Classes Basics",q:"Which keyword is used to define a class in C++?",opts:["<code>object</code>","<code>structure</code>","<code>class</code>","<code>define</code>"],ans:2},
+  {cat:"Access Specifiers",q:"What is the access specifier <code>private</code> used for in a class?",opts:["To make class members accessible only inside the class.","To make class members accessible to all.","To make class members accessible only to child classes.","To make class members readable only."],ans:0},
+  {cat:"Constructors & Destructors",q:"Which of the following is true about a constructor?",opts:["It has the same name as the class.","It does not return any value.","It is automatically called when an object is created.","All of the above."],ans:3},
+  {cat:"Classes Basics",q:"What is the default access specifier for class members in C++?",opts:["<code>public</code>","<code>private</code>","<code>protected</code>","None of the above"],ans:1},
+  {cat:"Constructors & Destructors",q:"Which of the following is NOT true about a constructor?",opts:["It can be overloaded.","It must have a return type.","It is called automatically when an object is created.","It can have default arguments."],ans:1},
+  {cat:"Constructors & Destructors",q:"What is a destructor in C++?",opts:["A function that deletes the class definition.","A special function called when an object is destroyed.","A function that initializes class members.","A function that must return a value."],ans:1},
+  {cat:"Constructors & Destructors",q:"How many destructors can a class have?",opts:["One","Two","As many as needed","None"],ans:0},
+  {cat:"Constructors & Destructors",q:"Which of the following is the correct syntax for a destructor in C++?",opts:["<code>~ClassName()</code>","<code>ClassName()~</code>","<code>ClassName::~()</code>","<code>~ClassName{}</code>"],ans:0},
+  {cat:"Constructors & Destructors",q:"What happens if a class does not have a constructor?",opts:["The program will fail to compile.","An implicit default constructor is provided by the compiler.","An error is thrown at runtime.","The class cannot have objects."],ans:1},
+  {cat:"Access Specifiers",q:"Which access specifier allows members to be accessible from outside the class?",opts:["<code>public</code>","<code>private</code>","<code>protected</code>","<code>static</code>"],ans:0},
+  {cat:"Access Specifiers",q:"What is the difference between <code>private</code> and <code>public</code> access specifiers?",opts:["<code>private</code> members are accessible outside the class, while <code>public</code> members are not.","<code>private</code> members are not accessible outside the class, while <code>public</code> members are accessible.","Both <code>private</code> and <code>public</code> members are accessible outside the class.","None of the above."],ans:1},
+  {cat:"Access Specifiers",q:"Which access specifier would you use to hide sensitive data in a class?",opts:["<code>public</code>","<code>private</code>","<code>protected</code>","<code>static</code>"],ans:1},
+  {cat:"Access Specifiers",q:"How can you access <code>private</code> data members of a class?",opts:["By directly accessing them outside the class.","By using public member functions of the class.","By using the <code>protected</code> keyword.","Private members cannot be accessed at all."],ans:1},
+  {cat:"Member Functions",q:"Which of the following is true about member functions in a class?",opts:["They cannot access private members of the class.","They can only be called from outside the class.","They can access all members of the class.","They do not have a return type."],ans:2},
+  {cat:"Member Functions",q:"What is the purpose of a setter function in a class?",opts:["To get the value of a private member.","To set the value of a private member.","To set the value of a public member.","None of the above."],ans:1},
+  {cat:"Member Functions",q:"What is the purpose of a getter function in a class?",opts:["To get the value of a private member.","To set the value of a private member.","To call the constructor of the class.","To delete an object of the class."],ans:0},
+  {cat:"Objects & Operations",q:"Which of the following is the correct way to create an object of a class <code>Car</code>?",opts:["<code>Car obj;</code>","<code>obj Car;</code>","<code>class obj;</code>","<code>Car-&gt;obj;</code>"],ans:0},
+  {cat:"Objects & Operations",q:"What happens if you try to access a <code>private</code> member of a class directly?",opts:["The program will compile and run successfully.","A runtime error will occur.","A compile-time error will occur.","The private member will become public."],ans:2},
+  {cat:"Objects & Operations",q:"Which of the following statements is correct?",opts:["A class can have both data members and member functions.","A class cannot have private data members.","A class cannot have more than one constructor.","A class cannot have objects."],ans:0}
+];
+
+/* ──────── Categories ──────── */
+var categories = {};
+QUESTIONS.forEach(function(q) {
+  if (!categories[q.cat]) categories[q.cat] = 0;
+  categories[q.cat]++;
+});
+
+var tagContainer = document.getElementById('categoryTags');
+Object.keys(categories).forEach(function(cat) {
+  var tag = document.createElement('span');
+  tag.className = 'category-tag';
+  tag.setAttribute('data-cat', cat);
+  tag.innerHTML = cat + ' <span class="tag-count">(' + categories[cat] + ')</span>';
+  tag.onclick = function() { toggleCategory(this); };
+  tagContainer.appendChild(tag);
+});
+
+/* ──────── State ──────── */
+var selectedMode = 'all';
+var selectedCat = null;
+var quizQuestions = [];
+var currentIdx = 0;
+var score = 0;
+var answered = false;
+var lastMode = 'all';
+
+/* ──────── Mode Selection ──────── */
+function selectMode(el) {
+  document.querySelectorAll('.mode-card').forEach(function(c) { c.classList.remove('selected'); });
+  el.classList.add('selected');
+  selectedMode = el.getAttribute('data-mode');
+  var catSection = document.getElementById('categorySection');
+  if (selectedMode === 'category') {
+    catSection.style.display = 'block';
+  } else {
+    catSection.style.display = 'none';
+    selectedCat = null;
+    document.querySelectorAll('.category-tag').forEach(function(t) { t.classList.remove('selected'); });
+  }
+  updateStartBtn();
+}
+
+function toggleCategory(el) {
+  var cat = el.getAttribute('data-cat');
+  document.querySelectorAll('.category-tag').forEach(function(t) { t.classList.remove('selected'); });
+  if (selectedCat === cat) {
+    selectedCat = null;
+  } else {
+    selectedCat = cat;
+    el.classList.add('selected');
+  }
+  updateStartBtn();
+}
+
+function updateStartBtn() {
+  var btn = document.getElementById('btnStart');
+  if (selectedMode === 'category' && !selectedCat) {
+    btn.disabled = true;
+  } else {
+    btn.disabled = false;
+  }
+}
+
+/* ──────── Shuffle ──────── */
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* ──────── Start Quiz ──────── */
+function startQuiz() {
+  lastMode = selectedMode;
+  if (selectedMode === 'all') {
+    quizQuestions = shuffle(QUESTIONS);
+  } else if (selectedMode === 'random') {
+    quizQuestions = shuffle(QUESTIONS).slice(0, 10);
+  } else if (selectedMode === 'category') {
+    quizQuestions = shuffle(QUESTIONS.filter(function(q) { return q.cat === selectedCat; }));
+  }
+  currentIdx = 0;
+  score = 0;
+  answered = false;
+
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('resultsScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'block';
+  document.getElementById('quizScreen').style.animation = 'none';
+  void document.getElementById('quizScreen').offsetHeight;
+  document.getElementById('quizScreen').style.animation = 'fadeSlideUp 0.4s ease';
+
+  renderQuestion();
+}
+
+/* ──────── Render Question ──────── */
+function renderQuestion() {
+  answered = false;
+  var q = quizQuestions[currentIdx];
+  var total = quizQuestions.length;
+
+  document.getElementById('progressText').textContent = 'Q ' + (currentIdx + 1) + ' / ' + total;
+  document.getElementById('scoreText').textContent = 'Score: ' + score;
+  document.getElementById('progressBar').style.width = ((currentIdx / total) * 100) + '%';
+  document.getElementById('qCategory').innerHTML = '<i class="fas fa-tag"></i>&nbsp; ' + q.cat;
+  document.getElementById('qText').innerHTML = q.q;
+
+  var letters = ['A', 'B', 'C', 'D'];
+  var listHTML = '';
+  q.opts.forEach(function(opt, i) {
+    listHTML += '<button class="option-btn" data-idx="' + i + '" onclick="selectAnswer(this,' + i + ')">' +
+      '<span class="option-letter">' + letters[i] + '</span>' +
+      '<span>' + opt + '</span></button>';
+  });
+  document.getElementById('optionsList').innerHTML = listHTML;
+
+  document.getElementById('feedbackBar').className = 'feedback-bar';
+  document.getElementById('feedbackBar').style.display = 'none';
+  document.getElementById('btnNext').style.display = 'none';
+
+  // Re-animate question card
+  var card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  void card.offsetHeight;
+  card.style.animation = 'fadeSlideUp 0.35s ease';
+}
+
+/* ──────── Select Answer ──────── */
+function selectAnswer(el, idx) {
+  if (answered) return;
+  answered = true;
+
+  var q = quizQuestions[currentIdx];
+  var correct = q.ans;
+  var btns = document.querySelectorAll('.option-btn');
+  var fb = document.getElementById('feedbackBar');
+
+  btns.forEach(function(b) { b.classList.add('disabled'); });
+
+  if (idx === correct) {
+    score++;
+    el.classList.add('correct');
+    fb.className = 'feedback-bar correct';
+    fb.innerHTML = '<i class="fas fa-check-circle"></i><span>Correct! Nice one.</span>';
+  } else {
+    el.classList.add('wrong');
+    btns[correct].classList.add('correct');
+    fb.className = 'feedback-bar wrong';
+    fb.innerHTML = '<i class="fas fa-times-circle"></i><span>Wrong — the correct answer is highlighted.</span>';
+
+    var card = document.getElementById('questionCard');
+    card.classList.add('shake');
+    setTimeout(function() { card.classList.remove('shake'); }, 500);
+  }
+
+  fb.style.display = 'flex';
+  document.getElementById('scoreText').textContent = 'Score: ' + score;
+
+  var nextBtn = document.getElementById('btnNext');
+  if (currentIdx < quizQuestions.length - 1) {
+    nextBtn.innerHTML = 'Next Question <i class="fas fa-arrow-right"></i>';
+  } else {
+    nextBtn.innerHTML = 'See Results <i class="fas fa-trophy"></i>';
+  }
+  nextBtn.style.display = 'block';
+}
+
+/* ──────── Next Question ──────── */
+function nextQuestion() {
+  currentIdx++;
+  if (currentIdx >= quizQuestions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+/* ──────── Results ──────── */
+function showResults() {
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('resultsScreen').style.display = 'block';
+  document.getElementById('resultsScreen').style.animation = 'none';
+  void document.getElementById('resultsScreen').offsetHeight;
+  document.getElementById('resultsScreen').style.animation = 'fadeSlideUp 0.6s ease';
+
+  var total = quizQuestions.length;
+  var pct = Math.round((score / total) * 100);
+  var wrong = total - score;
+
+  var emoji, title, sub;
+  if (pct === 100) { emoji = '🏆'; title = 'Perfect Score!'; sub = 'You\'re a C++ master — flawless!'; }
+  else if (pct >= 80) { emoji = '🔥'; title = 'Excellent!'; sub = 'You really know your OOP concepts.'; }
+  else if (pct >= 60) { emoji = '💪'; title = 'Good Job!'; sub = 'Solid knowledge — keep practicing!'; }
+  else if (pct >= 40) { emoji = '📚'; title = 'Keep Learning!'; sub = 'Review the topics and try again.'; }
+  else { emoji = '🤔'; title = 'Needs Work'; sub = 'Time to hit the C++ textbook!'; }
+
+  document.getElementById('resultsEmoji').textContent = emoji;
+  document.getElementById('resultsTitle').textContent = title;
+  document.getElementById('resultsSub').textContent = sub;
+  document.getElementById('statCorrect').textContent = score;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statTotal').textContent = total;
+
+  // Animate ring
+  var circumference = 2 * Math.PI * 68;
+  var ring = document.getElementById('scoreRing');
+  ring.style.strokeDashoffset = String(circumference);
+  var target = circumference - (pct / 100) * circumference;
+  setTimeout(function() {
+    ring.style.strokeDashoffset = String(target);
+    document.getElementById('scorePercent').textContent = pct + '%';
+  }, 100);
+}
+
+/* ──────── Navigation ──────── */
+function retryQuiz() {
+  selectedMode = lastMode;
+  startQuiz();
+}
+
+function goHome() {
+  document.getElementById('resultsScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('startScreen').style.display = 'block';
+  document.getElementById('startScreen').style.animation = 'none';
+  void document.getElementById('startScreen').offsetHeight;
+  document.getElementById('startScreen').style.animation = 'fadeSlideUp 0.5s ease';
+}
+</script>
+</body>
+</html>
